@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Playroom</title>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: #f7f7ff;
+      background: radial-gradient(circle at 85% 0%, #382d5a, transparent 35rem), #11131d;
+      font-family: system-ui, sans-serif;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .container {
+      width: min(1100px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    header {
+      min-height: 82px;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid #ffffff18;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #a78bfa, #ef9cff);
+      font-size: 24px;
+    }
+
+    h1 {
+      margin: 0 0 2px;
+      font-size: 20px;
+    }
+
+    .subtitle,
+    .hint,
+    .domain,
+    #game-count {
+      color: #adb1c4;
+    }
+
+    main {
+      padding: 36px 0 70px;
+    }
+
+    .hero h2 {
+      margin: 0 0 10px;
+      font-size: clamp(36px, 8vw, 62px);
+      line-height: 1;
+    }
+
+    .hero p {
+      max-width: 620px;
+      color: #adb1c4;
+    }
+
+    .add-panel {
+      margin: 28px 0 36px;
+      padding: 20px;
+      border: 1px solid #ffffff18;
+      border-radius: 18px;
+      background: #1b1e2b;
+    }
+
+    #game-form {
+      display: grid;
+      grid-template-columns: 1fr 2fr auto;
+      gap: 12px;
+    }
+
+    input {
+      min-width: 0;
+      min-height: 46px;
+      padding: 12px 14px;
+      color: #fff;
+      border: 1px solid #ffffff25;
+      border-radius: 10px;
+      background: #11131d;
+    }
+
+    input:focus {
+      border-color: #a78bfa;
+      outline: 3px solid #a78bfa30;
+    }
+
+    .button {
+      min-height: 44px;
+      padding: 10px 15px;
+      border: 0;
+      border-radius: 10px;
+      font-weight: 700;
+    }
+
+    .button-primary {
+      color: #171322;
+      background: #a78bfa;
+    }
+
+    .button-secondary {
+      color: #fff;
+      border: 1px solid #ffffff20;
+      background: #303449;
+    }
+
+    .button-danger {
+      color: #fff;
+      background: #833f4c;
+    }
+
+    .library-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .library-heading h3 {
+      margin: 0;
+    }
+
+    #games {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 15px;
+    }
+
+    .card {
+      min-height: 180px;
+      display: flex;
+      flex-direction: column;
+      padding: 18px;
+      border: 1px solid #ffffff18;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #232638, #181a26);
+    }
+
+    .card-icon {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      background: #a78bfa20;
+      font-size: 23px;
+    }
+
+    .card h4 {
+      margin: 0 0 5px;
+      overflow-wrap: anywhere;
+    }
+
+    .domain {
+      font-size: 13px;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 16px;
+    }
+
+    dialog {
+      width: min(1100px, calc(100% - 24px));
+      max-width: none;
+      height: min(820px, calc(100dvh - 24px));
+      max-height: none;
+      margin: auto;
+      padding: 0;
+      overflow: hidden;
+      color: #fff;
+      border: 1px solid #ffffff30;
+      border-radius: 16px;
+      background: #171925;
+    }
+
+    dialog::backdrop {
+      background: #05050cc9;
+      backdrop-filter: blur(6px);
+    }
+
+    .player-header {
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-bottom: 1px solid #ffffff18;
+    }
+
+    .player-header h3 {
+      min-width: 0;
+      margin: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .player-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    #game-frame {
+      width: 100%;
+      height: calc(100% - 62px);
+      display: block;
+      border: 0;
+      background: #090a10;
+    }
+
+    dialog:fullscreen {
+      width: 100vw;
+      height: 100vh;
+      border: 0;
+      border-radius: 0;
+    }
+
+    dialog:fullscreen #game-frame {
+      height: calc(100vh - 62px);
+    }
+
+    @media (max-width: 680px) {
+      #game-form {
+        grid-template-columns: 1fr;
+      }
+
+      main {
+        padding-top: 28px;
+      }
+
+      .player-actions .button {
+        padding: 9px;
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="container brand">
+      <div class="brand-icon">🎮</div>
+      <div>
+        <h1>Playroom</h1>
+        <div class="subtitle">Your games in one place</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h2>Your personal arcade.</h2>
+      <p>Add a game and launch it inside your website.</p>
+    </section>
+
+    <section class="add-panel">
+      <h3>Add a game</h3>
+
+      <form id="game-form">
+        <input
+          id="game-name"
+          type="text"
+          maxlength="60"
+          placeholder="Game name"
+          required
+        >
+        <input
+          id="game-url"
+          type="url"
+          placeholder="https://example.com/game"
+          required
+        >
+        <button class="button button-primary" type="submit">
+          ＋ Add game
+        </button>
+      </form>
+
+      <p class="hint">
+        Use an HTTPS iframe/embed URL. Direct website pages may block embedding.
+      </p>
+    </section>
+
+    <section>
+      <div class="library-heading">
+        <h3>Your library</h3>
+        <span id="game-count"></span>
+      </div>
+
+      <div id="games"></div>
+    </section>
+  </main>
+
+  <dialog id="player">
+    <div class="player-header">
+      <h3 id="player-title">Now playing</h3>
+
+      <div class="player-actions">
+        <button id="fullscreen-button" class="button button-secondary" type="button">
+          ⛶ Fullscreen
+        </button>
+
+        <button id="close-button" class="button button-secondary" type="button">
+          Close
+        </button>
+      </div>
+    </div>
+
+    <iframe
+      id="game-frame"
+      title="Game"
+      allow="fullscreen; autoplay; gamepad"
+      allowfullscreen
+      referrerpolicy="no-referrer">
+    </iframe>
+  </dialog>
+
+  <script>
+    const STORAGE_KEY = "playroom-custom-games-v4";
+
+    const permanentGames = [
+      {
+        name: "Eaglercraft",
+        url: "https://eaglercraft.com/"
+      },
+      {
+        name: "Basket Random",
+        url: "https://html5.gamedistribution.com/bf1268dccb5d43e7970bb3edaa54afc8/"
+      }
+    ];
+
+    const form = document.querySelector("#game-form");
+    const nameInput = document.querySelector("#game-name");
+    const urlInput = document.querySelector("#game-url");
+    const gamesElement = document.querySelector("#games");
+    const gameCount = document.querySelector("#game-count");
+    const player = document.querySelector("#player");
+    const frame = document.querySelector("#game-frame");
+    const playerTitle = document.querySelector("#player-title");
+
+    let customGames = loadCustomGames();
+
+    function isValidGame(game) {
+      if (!game ||
+          typeof game.name !== "string" ||
+          typeof game.url !== "string") {
+        return false;
+      }
+
+      try {
+        return new URL(game.url).protocol === "https:";
+      } catch {
+        return false;
+      }
+    }
+
+    function loadCustomGames() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        return Array.isArray(saved) ? saved.filter(isValidGame) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCustomGames() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(customGames));
+    }
+
+    function getAllGames() {
+      const combined = [...permanentGames, ...customGames];
+
+      return combined.filter((game, index) =>
+        combined.findIndex(item => item.url === game.url) === index
+      );
+    }
+
+    function getDomain(url) {
+      try {
+        return new URL(url).hostname.replace(/^www\./, "");
+      } catch {
+        return "Unknown website";
+      }
+    }
+
+    function openGame(game) {
+      playerTitle.textContent = game.name;
+      frame.src = game.url;
+
+      if (typeof player.showModal === "function") {
+        player.showModal();
+      } else {
+        window.location.href = game.url;
+      }
+    }
+
+    function render() {
+      const games = getAllGames();
+
+      gamesElement.replaceChildren();
+      gameCount.textContent =
+        `${games.length} ${games.length === 1 ? "game" : "games"}`;
+
+      games.forEach(game => {
+        const permanent = permanentGames.some(
+          item => item.url === game.url
+        );
+
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const icon = document.createElement("div");
+        icon.className = "card-icon";
+        icon.textContent = permanent ? "⭐" : "🕹️";
+
+        const title = document.createElement("h4");
+        title.textContent = game.name;
+
+        const domain = document.createElement("div");
+        domain.className = "domain";
+        domain.textContent = getDomain(game.url);
+
+        const actions = document.createElement("div");
+        actions.className = "card-actions";
+
+        const playButton = document.createElement("button");
+        playButton.className = "button button-primary";
+        playButton.type = "button";
+        playButton.textContent = "▶ Play";
+        playButton.addEventListener("click", () => openGame(game));
+
+        actions.append(playButton);
+
+        if (!permanent) {
+          const removeButton = document.createElement("button");
+          removeButton.className = "button button-danger";
+          removeButton.type = "button";
+          removeButton.textContent = "Remove";
+          removeButton.addEventListener("click", () => {
+            customGames = customGames.filter(
+              item => item.url !== game.url
+            );
+            saveCustomGames();
+            render();
+          });
+          actions.append(removeButton);
+        }
+
+        card.append(icon, title, domain, actions);
+        gamesElement.append(card);
+      });
+    }
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+
+      const name = nameInput.value.trim();
+
+      let url;
+      try {
+        url = new URL(urlInput.value.trim());
+      } catch {
+        alert("Enter a complete URL, including https://");
+        return;
+      }
+
+      if (url.protocol !== "https:") {
+        alert("The URL must begin with https://");
+        return;
+      }
+
+      if (!name) {
+        alert("Enter a game name.");
+        return;
+      }
+
+      if (getAllGames().some(game => game.url === url.href)) {
+        alert("That game is already in your library.");
+        return;
+      }
+
+      customGames.push({
+        name,
+        url: url.href
+      });
+
+      saveCustomGames();
+      render();
+      form.reset();
+      nameInput.focus();
+    });
+
+    document
+      .querySelector("#fullscreen-button")
+      .addEventListener("click", async () => {
+        try {
+          if (document.fullscreenElement) {
+            await document.exitFullscreen();
+          } else {
+            await player.requestFullscreen();
+          }
+        } catch {
+          alert("Fullscreen is unavailable in this browser.");
+        }
+      });
+
+    document
+      .querySelector("#close-button")
+      .addEventListener("click", () => player.close());
+
+    player.addEventListener("close", () => {
+      frame.src = "about:blank";
+    });
+
+    render();
+  </script>
+</body>
+</html>
