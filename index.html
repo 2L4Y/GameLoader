@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Game Loader</title>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --purple: #a78bfa;
+      --border: rgba(196, 181, 253, 0.16);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: #f8fafc;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(34, 211, 238, 0.12), transparent 22rem),
+        radial-gradient(circle at 88% 12%, rgba(139, 92, 246, 0.28), transparent 28rem),
+        linear-gradient(145deg, #090b18, #17102c);
+      font-family: system-ui, sans-serif;
+    }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+
+    .container {
+      width: min(1100px, calc(100% - 32px));
+      margin: auto;
+    }
+
+    header {
+      min-height: 78px;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      background: rgba(9, 11, 24, 0.78);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #8b5cf6, #22d3ee);
+      font-size: 24px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 21px;
+    }
+
+    .subtitle, .hint, .domain, #game-count {
+      color: #aab2ca;
+    }
+
+    main { padding: 44px 0 80px; }
+
+    .hero h2 {
+      margin: 0 0 12px;
+      font-size: clamp(42px, 8vw, 72px);
+      line-height: 1;
+      letter-spacing: -0.055em;
+    }
+
+    .hero p {
+      color: #b7bdd1;
+      font-size: 17px;
+    }
+
+    .add-panel {
+      margin: 28px 0 36px;
+      padding: 22px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: rgba(27, 32, 56, 0.88);
+    }
+
+    #game-form {
+      display: grid;
+      grid-template-columns: 1fr 2fr auto;
+      gap: 12px;
+    }
+
+    input {
+      min-width: 0;
+      min-height: 48px;
+      padding: 12px 15px;
+      color: #fff;
+      border: 1px solid rgba(196, 181, 253, 0.18);
+      border-radius: 12px;
+      background: rgba(8, 11, 25, 0.72);
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.13);
+    }
+
+    .button {
+      min-height: 44px;
+      padding: 10px 15px;
+      border: 0;
+      border-radius: 11px;
+      font-weight: 800;
+      transition: 160ms ease;
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+
+    .button-primary {
+      color: #120b24;
+      background: linear-gradient(135deg, #c4b5fd, #8b5cf6);
+    }
+
+    .button-secondary {
+      color: #fff;
+      border: 1px solid #ffffff20;
+      background: #303449;
+    }
+
+    .button-danger {
+      color: #fff;
+      background: #9f3f52;
+    }
+
+    .library-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    #games {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      min-height: 190px;
+      display: flex;
+      flex-direction: column;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(42, 47, 79, 0.88), rgba(24, 27, 46, 0.92));
+    }
+
+    .card-icon {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 13px;
+      border-radius: 14px;
+      background: rgba(139, 92, 246, 0.28);
+      font-size: 23px;
+    }
+
+    .card h4 {
+      margin: 0 0 5px;
+      overflow-wrap: anywhere;
+    }
+
+    .domain { font-size: 13px; }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 16px;
+    }
+
+    dialog {
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      color: #fff;
+      border: 0;
+      background: #090b18;
+    }
+
+    dialog::backdrop {
+      background: #05050c;
+    }
+
+    .player-header {
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      background: #121526;
+    }
+
+    .player-header h3 {
+      min-width: 0;
+      margin: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .player-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    #game-frame {
+      width: 100%;
+      height: calc(100% - 62px);
+      display: block;
+      border: 0;
+      background: #090a10;
+    }
+
+    dialog:fullscreen {
+      width: 100vw;
+      height: 100vh;
+    }
+
+    dialog:fullscreen #game-frame {
+      height: calc(100vh - 62px);
+    }
+
+    @media (max-width: 680px) {
+      #game-form { grid-template-columns: 1fr; }
+      main { padding-top: 30px; }
+
+      .player-header { height: 66px; }
+
+      #game-frame {
+        height: calc(100% - 66px);
+      }
+
+      dialog:fullscreen #game-frame {
+        height: calc(100vh - 66px);
+      }
+
+      .player-actions .button {
+        min-height: 40px;
+        padding: 8px 9px;
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="container brand">
+      <div class="brand-icon">🎮</div>
+      <div>
+        <h1>Game Loader</h1>
+        <div class="subtitle">Your games in one place</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h2>Choose your game.</h2>
+      <p>Add games to your own browser library and open them in the player.</p>
+    </section>
+
+    <section class="add-panel">
+      <h3>Add a game</h3>
+
+      <form id="game-form">
+        <input id="game-name" type="text" maxlength="60" placeholder="Game name" required>
+        <input id="game-url" type="url" placeholder="https://example.com" required>
+        <button class="button button-primary" type="submit">＋ Add game</button>
+      </form>
+
+      <p class="hint">Added games are saved in this browser. Some websites may block embedding.</p>
+    </section>
+
+    <section>
+      <div class="library-heading">
+        <h3>Your library</h3>
+        <span id="game-count"></span>
+      </div>
+      <div id="games"></div>
+    </section>
+  </main>
+
+  <dialog id="player">
+    <div class="player-header">
+      <h3 id="player-title">Game Loader</h3>
+
+      <div class="player-actions">
+        <button id="fullscreen-button" class="button button-secondary" type="button">
+          ⛶ Fullscreen
+        </button>
+        <button id="close-button" class="button button-secondary" type="button">
+          Close
+        </button>
+      </div>
+    </div>
+
+    <iframe
+      id="game-frame"
+      title="Game"
+      allow="fullscreen; autoplay; gamepad; encrypted-media"
+      allowfullscreen>
+    </iframe>
+  </dialog>
+
+  <script>
+    const STORAGE_KEY = "game-loader-sites-v4";
+
+    const permanentSites = [
+      { name: "Eaglercraft", url: "https://eaglercrafthub.com/" },
+      { name: "Basket Random", url: "https://basketrandom.com/" },
+      { name: "Freezenova", url: "https://freezenova.cloud/" },
+      { name: "Play GTA 5", url: "https://playgta5.com/" },
+      { name: "UBS64", url: "https://dns.ubs64.xyz/" }
+    ];
+
+    const form = document.querySelector("#game-form");
+    const nameInput = document.querySelector("#game-name");
+    const urlInput = document.querySelector("#game-url");
+    const gamesElement = document.querySelector("#games");
+    const gameCount = document.querySelector("#game-count");
+    const player = document.querySelector("#player");
+    const frame = document.querySelector("#game-frame");
+    const playerTitle = document.querySelector("#player-title");
+    const fullscreenButton = document.querySelector("#fullscreen-button");
+
+    let customSites = loadCustomSites();
+
+    function isValidSite(site) {
+      if (!site ||
+          typeof site.name !== "string" ||
+          typeof site.url !== "string") {
+        return false;
+      }
+
+      try {
+        return new URL(site.url).protocol === "https:";
+      } catch {
+        return false;
+      }
+    }
+
+    function loadCustomSites() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        return Array.isArray(saved) ? saved.filter(isValidSite) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCustomSites() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(customSites));
+    }
+
+    function getAllSites() {
+      const combined = [...permanentSites, ...customSites];
+
+      return combined.filter((site, index) =>
+        combined.findIndex(item => item.url === site.url) === index
+      );
+    }
+
+    function getDomain(url) {
+      try {
+        return new URL(url).hostname.replace(/^www\./, "");
+      } catch {
+        return "Unknown website";
+      }
+    }
+
+    function openSite(site) {
+      playerTitle.textContent = site.name;
+      frame.src = site.url;
+
+      if (typeof player.showModal === "function") {
+        player.showModal();
+      } else {
+        window.location.href = site.url;
+      }
+    }
+
+    function render() {
+      const sites = getAllSites();
+
+      gamesElement.replaceChildren();
+      gameCount.textContent =
+        `${sites.length} ${sites.length === 1 ? "game" : "games"}`;
+
+      sites.forEach(site => {
+        const permanent = permanentSites.some(item => item.url === site.url);
+
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const icon = document.createElement("div");
+        icon.className = "card-icon";
+        icon.textContent = permanent ? "⭐" : "🎮";
+
+        const title = document.createElement("h4");
+        title.textContent = site.name;
+
+        const domain = document.createElement("div");
+        domain.className = "domain";
+        domain.textContent = getDomain(site.url);
+
+        const actions = document.createElement("div");
+        actions.className = "card-actions";
+
+        const openButton = document.createElement("button");
+        openButton.className = "button button-primary";
+        openButton.type = "button";
+        openButton.textContent = "▶ Open";
+        openButton.addEventListener("click", () => openSite(site));
+
+        actions.append(openButton);
+
+        if (!permanent) {
+          const removeButton = document.createElement("button");
+          removeButton.className = "button button-danger";
+          removeButton.type = "button";
+          removeButton.textContent = "Remove";
+
+          removeButton.addEventListener("click", () => {
+            customSites = customSites.filter(item => item.url !== site.url);
+            saveCustomSites();
+            render();
+          });
+
+          actions.append(removeButton);
+        }
+
+        card.append(icon, title, domain, actions);
+        gamesElement.append(card);
+      });
+    }
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+
+      const name = nameInput.value.trim();
+      let url;
+
+      try {
+        url = new URL(urlInput.value.trim());
+      } catch {
+        alert("Enter a complete URL beginning with https://");
+        return;
+      }
+
+      if (url.protocol !== "https:") {
+        alert("The URL must begin with https://");
+        return;
+      }
+
+      if (!name) {
+        alert("Enter a game name.");
+        return;
+      }
+
+      if (getAllSites().some(site => site.url === url.href)) {
+        alert("That website is already in the library.");
+        return;
+      }
+
+      customSites.push({ name, url: url.href });
+      saveCustomSites();
+      render();
+      form.reset();
+      nameInput.focus();
+    });
+
+    fullscreenButton.addEventListener("click", async () => {
+      try {
+        if (document.fullscreenElement) {
+          await document.exitFullscreen();
+          return;
+        }
+
+        if (player.requestFullscreen) {
+          await player.requestFullscreen();
+        } else if (document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        } else {
+          fullscreenButton.textContent = "Fullscreen unavailable";
+        }
+      } catch (error) {
+        console.warn("Fullscreen blocked:", error);
+        fullscreenButton.textContent = "Use browser fullscreen";
+      }
+    });
+
+    document.addEventListener("fullscreenchange", () => {
+      fullscreenButton.textContent = document.fullscreenElement
+        ? "⛶ Exit fullscreen"
+        : "⛶ Fullscreen";
+    });
+
+    document
+      .querySelector("#close-button")
+      .addEventListener("click", () => player.close());
+
+    player.addEventListener("close", () => {
+      frame.src = "about:blank";
+    });
+
+    render();
+  </script>
+</body>
+</html>
